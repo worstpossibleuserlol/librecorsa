@@ -42,7 +42,7 @@ require(register >= 0 and execute > register, "v2 base builder is registered bef
 require("cabin = cockpit(shell, pal)" in body, "base car build respects the v2 cockpit/panel hook")
 require("steer, col = steering_wheel(pal)" in body, "base car build respects the v2 steering-wheel hook")
 require("engine_bay = LC_GT3_ENGINE_BAY.build(v1, pal)" in body, "engine bay is attached to the actual BODY build")
-require('"engine_bay"' in engine and '"engine_crankcase"' in engine, "engine and cooling assembly includes named mechanical components")
+require('"engine_radiator_core"' in engine and '"engine_crankcase"' in engine, "engine and cooling assembly includes named mechanical components")
 require('"engine_cast_aluminium"' in materials and '"engine_cast"' in materials, "cast-aluminium material and PBR texture set are registered")
 require('"engine_cast_normal.jpg"' in materials or 'engine_cast_normal.jpg' in materials, "normal map is linked into the material pipeline")
 
