@@ -32,28 +32,32 @@ def build(v1, pal):
         parts.append(obj)
         return obj
 
-    # Cooling pack is ahead of the front axle and directly behind the grille.
-    box("engine_radiator_core", (0.0, -2.205, 0.435), (1.02, 0.060, 0.325), polymer, 0.008)
-    box("engine_radiator_left_tank", (-0.545, -2.205, 0.435), (0.075, 0.078, 0.36), cast, 0.012)
-    box("engine_radiator_right_tank", (0.545, -2.205, 0.435), (0.075, 0.078, 0.36), cast, 0.012)
-    box("engine_radiator_top_rail", (0.0, -2.195, 0.608), (1.10, 0.082, 0.022), steel, 0.004)
-    box("engine_radiator_bottom_rail", (0.0, -2.195, 0.262), (1.10, 0.082, 0.022), steel, 0.004)
+    # Keep the cooling pack behind the outer bumper/fascia (front skin near Y=-2.15 m) and
+    # inside the grille cavity. The previous Y=-2.205 m placed the radiator in front of the nose.
+    RAD_SHIFT = 0.28
+    radiator_y = -2.205 + RAD_SHIFT
+    fan_y = -2.125 + RAD_SHIFT
+    box("engine_radiator_core", (0.0, radiator_y, 0.435), (1.02, 0.060, 0.325), polymer, 0.008)
+    box("engine_radiator_left_tank", (-0.545, radiator_y, 0.435), (0.075, 0.078, 0.36), cast, 0.012)
+    box("engine_radiator_right_tank", (0.545, radiator_y, 0.435), (0.075, 0.078, 0.36), cast, 0.012)
+    box("engine_radiator_top_rail", (0.0, -2.195 + RAD_SHIFT, 0.608), (1.10, 0.082, 0.022), steel, 0.004)
+    box("engine_radiator_bottom_rail", (0.0, -2.195 + RAD_SHIFT, 0.262), (1.10, 0.082, 0.022), steel, 0.004)
     for i in range(44):
         x = -0.485 + i * (0.970 / 43)
-        box(f"engine_radiator_fin_{i:02d}", (x, -2.171, 0.435), (0.0032, 0.018, 0.298), cast)
+        box(f"engine_radiator_fin_{i:02d}", (x, -2.171 + RAD_SHIFT, 0.435), (0.0032, 0.018, 0.298), cast)
     for fan_index, fx in enumerate((-0.255, 0.255)):
         fz = 0.435
         tube(f"engine_fan_shroud_{fan_index}", [
-            (fx + 0.112 * math.cos(2 * math.pi * i / 48), -2.125,
+            (fx + 0.112 * math.cos(2 * math.pi * i / 48), fan_y,
              fz + 0.112 * math.sin(2 * math.pi * i / 48))
             for i in range(48)
         ], 0.006, polymer, segs=8, closed=True)
-        box(f"engine_fan_hub_{fan_index}", (fx, -2.125, fz), (0.046, 0.022, 0.046), fastener, 0.006)
+        box(f"engine_fan_hub_{fan_index}", (fx, fan_y, fz), (0.046, 0.022, 0.046), fastener, 0.006)
         for blade_index in range(7):
             angle = 2 * math.pi * blade_index / 7
             blade = box(
                 f"engine_fan_{fan_index}_blade_{blade_index}",
-                (fx + 0.052 * math.cos(angle), -2.124, fz + 0.052 * math.sin(angle)),
+                (fx + 0.052 * math.cos(angle), fan_y + 0.001, fz + 0.052 * math.sin(angle)),
                 (0.100, 0.012, 0.019), polymer, 0.005,
             )
             blade.rotation_euler[1] = -angle
@@ -117,15 +121,15 @@ def build(v1, pal):
 
     # Cooling and lubrication hoses from front radiator to engine.
     tube("engine_coolant_upper_left", [
-        (-0.50, -2.17, 0.595), (-0.45, -1.95, 0.645), (-0.36, -1.65, 0.680),
+        (-0.50, radiator_y, 0.595), (-0.45, -1.78, 0.645), (-0.36, -1.55, 0.680),
         (-0.28, -1.40, 0.650),
     ], 0.018, rubber)
     tube("engine_coolant_upper_right", [
-        (0.50, -2.17, 0.595), (0.45, -1.95, 0.645), (0.36, -1.65, 0.680),
+        (0.50, radiator_y, 0.595), (0.45, -1.78, 0.645), (0.36, -1.55, 0.680),
         (0.28, -1.40, 0.650),
     ], 0.018, rubber)
     tube("engine_coolant_return", [
-        (0.49, -2.17, 0.285), (0.46, -1.95, 0.305), (0.34, -1.65, 0.335),
+        (0.49, radiator_y, 0.285), (0.46, -1.78, 0.305), (0.34, -1.55, 0.335),
         (0.22, -1.40, 0.345),
     ], 0.014, rubber)
     tube("engine_oil_breather", [
@@ -151,6 +155,8 @@ def build(v1, pal):
         "components": len(parts),
         "triangle_count": sum(sum(len(poly.vertices) - 2 for poly in p.data.polygons) if p.type == "MESH" else 0 for p in parts),
         "visible_front_cooling": 2,
+        "radiator_front_y": round(radiator_y - 0.030, 3),
+        "radiator_behind_fascia": (radiator_y - 0.030) > -2.15,
         "engine_detail": "static_under_bonnet",
         "engine_layout": "front_mid_behind_front_axle",
     })
