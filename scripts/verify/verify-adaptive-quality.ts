@@ -15,6 +15,7 @@
  *   npx tsx scripts/verify/verify-adaptive-quality.ts
  */
 import type { CpuPressureState } from "../../src/lib/render/cpu-pressure";
+import { graphicsDefaultsForDevice } from "../../src/lib/settings/player-settings";
 import { cpuPressure, hotPressure, msSinceHotPressure, notePressure, resetPressure } from "../../src/lib/render/cpu-pressure";
 import {
   carriedLevel,
@@ -106,6 +107,27 @@ check(
   JSON.stringify(floorPlan)
 );
 check("The preset never changes on the way down (no sky swap, no scenery rebuild)", (["low", "medium", "high"] as const).every((q) => planAt(q, 1, 99).quality === q));
+check(
+  "Phone/tablet defaults start on High, keep adaptive quality, and cap automatic resolution loss at 10%",
+  (() => {
+    const p = graphicsDefaultsForDevice(true, false);
+    return p.quality === "high" && p.autoQuality && p.autoQualityMinScale === 0.9 && p.sharpen;
+  })()
+);
+check(
+  "Standalone VR keeps its Medium default while retaining mobile sharpening",
+  (() => {
+    const p = graphicsDefaultsForDevice(true, true);
+    return p.quality === "medium" && p.autoQuality && p.autoQualityMinScale === RENDER_SCALE_FLOOR && p.sharpen;
+  })()
+);
+check(
+  "Desktop defaults remain High with the existing automatic-resolution floor",
+  (() => {
+    const p = graphicsDefaultsForDevice(false, false);
+    return p.quality === "high" && p.autoQuality && p.autoQualityMinScale === RENDER_SCALE_FLOOR && !p.sharpen;
+  })()
+);
 check(
   "Shadows never go off on the way down (that would recompile every lit material mid-race)",
   (["medium", "high"] as const).every((q) => [0, 1, 2, 3, 4, 5, 6, 7, 8].every((l) => planAt(q, 1, l).shadows !== "off"))
