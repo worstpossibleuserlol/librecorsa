@@ -69,3 +69,50 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: ""
         run: npm run build
+
+  build-lc-gt3:
+    name: Build and render LC-GT3 with Blender
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Blender's Python runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Blender Python module and texture dependencies
+        run: python -m pip install --disable-pip-version-check "bpy==4.5.18" "numpy>=2.0,<3" "Pillow>=10,<13"
+
+      - name: Verify Blender runtime
+        run: |
+          python - <<'PY'
+          import bpy
+          print("Blender:", bpy.app.version_string)
+          assert bpy.app.version[:2] == (4, 5), bpy.app.version_string
+          PY
+
+      - name: Generate complete LC-GT3 texture set
+        run: python scripts/cars/lc_gt3_v2/textures/make_lc_gt3_textures.py
+
+      - name: Build GLB and concept comparison render
+        run: |
+          mkdir -p "$RUNNER_TEMP/lc-gt3"
+          python scripts/cars/build_lc_gt3_v2.py \
+            --out "$RUNNER_TEMP/lc-gt3/lc-gt3.glb" \
+            --blend "$RUNNER_TEMP/lc-gt3/lc-gt3.blend" \
+            --compare "$RUNNER_TEMP/lc-gt3/v2-compare.png" \
+            --samples 8 | tee "$RUNNER_TEMP/lc-gt3/build-report.txt"
+          test -s "$RUNNER_TEMP/lc-gt3/lc-gt3.glb"
+          test -s "$RUNNER_TEMP/lc-gt3/v2-compare.png"
+          test -s "$RUNNER_TEMP/lc-gt3/lc-gt3.blend"
+
+      - name: Upload GLB, Blender scene and visual comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: lc-gt3-blender-preview
+          path: ${{ runner.temp }}/lc-gt3/
+          if-no-files-found: error
+          retention-days: 14
