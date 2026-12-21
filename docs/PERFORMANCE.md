@@ -8,7 +8,7 @@ LibreCorsa runs directly in your browser, so frame pacing and visual quality dep
 - **WebAssembly:** Required to unpack compressed car and circuit assets. Microsoft Edge's Enhanced Security mode can disable WebAssembly on unfamiliar sites; add `librecorsa.org` to its exceptions. If either WebGL2 or WebAssembly is missing, LibreCorsa displays a screen naming what is unavailable instead of failing to load.
 - **Recommended browser:** **Chrome, Edge, or Brave** (Chromium) on desktop for parallel shader compilation (faster first loads), **WebHID** (direct browser wheel force feedback, DualSense adaptive triggers, haptics, lightbar, and gyro steering; see [Controls, controllers, and wheels](CONTROLS.md)), and **WebGPU** for the **Ultra** preset.
 - **No installation required:** Play at `librecorsa.org`, or use the optional desktop and Android apps (see [Desktop and Android apps](DOWNLOADS.md)). The desktop app runs LibreCorsa inside Chrome, Edge, Brave, or Chromium, so that browser's GPU and background settings apply.
-- **Mobile devices and standalone VR headsets:** Touch-primary phones, tablets, and standalone WebXR headsets default to **Medium** graphics with **Automatic quality** and **Sharpen** on, disable MSAA, cap car textures at `96 MB` per body, and load GPU-compressed KTX2 circuit textures to stay within mobile memory budgets.
+- **Mobile devices and standalone VR headsets:** Touch-primary phones and tablets default to **High** graphics with **Automatic quality** and **Sharpen** on, plus a `90%` minimum internal-resolution floor. Standalone WebXR headsets remain on **Medium** because they render two eye views. Both disable MSAA, cap car textures at `96 MB` per body, and load GPU-compressed KTX2 circuit textures to stay within mobile memory budgets.
 - **Installing on mobile:** Adding the site to your home screen unlocks full-screen play. On iPhone and iPad, tap **Share > Add to Home Screen** (iOS isolates Home Screen storage from Safari, so saves are separate). The Android app requires Android 7 or later and Chrome.
 
 ### Desktop (browser and desktop app)
@@ -34,7 +34,7 @@ On dual-GPU Windows laptops, Windows often assigns browsers to the integrated GP
 | **SoC / GPU** | WebGL2 with **ETC2 or ASTC** compressed textures: Apple A13 (iPhone 11 / iPad 9th gen) or Snapdragon 7xx / 855 class | Apple A15+ / M-series iPad (iPhone 13+, iPad Air/Pro M1+) or Snapdragon 8 Gen 1 / 8 Gen 2+ / Dimensity 9000+ |
 | **Device RAM** | 4 GB *(iOS closes browser tabs past ~1 to 1.5 GB; close background apps on larger circuits)* | 6 to 8 GB+ |
 | **Storage** | 500 MB to 1 GB free | 1 to 2 GB free |
-| **Suggested settings** | **Low** or **Medium**, Automatic quality **On**, `30 fps` cap for longer races to limit heat | **Medium** (default), Automatic quality **On**, `60 fps` (or `30 fps` for endurance races) |
+| **Suggested settings** | **Low** or **Medium**, Automatic quality **On**, `30 fps` cap for longer races to limit heat | **High** (default), Automatic quality **On**, `60 fps` (or `30 fps` for endurance races) |
 
 ### VR headsets and console browsers
 
@@ -63,7 +63,7 @@ Configure visual quality under **Settings > Display > Graphics**.
 
 On desktop browsers, **High** enables hardware MSAA anti-aliasing (and **Ultra** uses TRAA); on **Low**, **Medium**, phones, and tablets, FXAA runs instead.
 
-- **Quality:** `Low`, `Medium`, `High`, or `Ultra` on WebGPU-capable desktops (defaults to `High` on desktop, `Medium` on mobile and standalone VR, and drops to `Low` once on older Intel HD/UHD/Iris or Windows ARM GPUs).
+- **Quality:** `Low`, `Medium`, `High`, or `Ultra` on WebGPU-capable desktops (defaults to `High` on desktop and touch-primary phones/tablets, `Medium` on standalone VR, and drops to `Low` once on older Intel HD/UHD/Iris or Windows ARM GPUs).
 - **Sharp Low:** Available when **Quality** is set to `Low`. Renders Low effects at Medium internal resolution (`"Draws Low at Medium resolution"`).
 - **Render resolution:** Scales internal rendering from `50%` to `150%` in `5%` increments (`100%` default), multiplied on top of the active preset.
 - **Driver body:** Shows drivers' bodies and arms inside cars that have them (`Off` by default; helmets always render).
