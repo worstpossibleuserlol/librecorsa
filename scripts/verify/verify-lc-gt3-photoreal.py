@@ -44,6 +44,7 @@ require("cabin = cockpit(shell, pal)" in body, "base car build respects the v2 c
 require("steer, col = steering_wheel(pal)" in body, "base car build respects the v2 steering-wheel hook")
 require("engine_bay = LC_GT3_ENGINE_BAY.build(v1, pal)" in body, "engine bay is attached to the actual BODY build")
 require('"engine_radiator_core"' in engine and '"engine_crankcase"' in engine, "engine and cooling assembly includes named mechanical components")
+require("RAD_SHIFT = 0.28" in engine and "radiator_behind_fascia" in engine, "radiator and cooling pack sit behind the front fascia")
 require('"engine_cast_aluminium"' in materials and '"engine_cast"' in materials, "cast-aluminium material and PBR texture set are registered")
 require('"engine_cast_normal.jpg"' in materials or 'engine_cast_normal.jpg' in materials, "normal map is linked into the material pipeline")
 
