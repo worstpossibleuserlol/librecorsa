@@ -830,13 +830,32 @@ export const DEFAULT_GRAPHICS_SETTINGS: GraphicsSettings = {
  * The frame rate is the screen's everywhere: 60 fps feels better while a phone is cool, and the step-down handles the
  * heat; 30 fps is the player's choice for long sessions.
  */
-export function defaultGraphicsSettings(): GraphicsSettings {
-  const touch = mobileClassGpu();
+/**
+ * Demanding mobile graphics profile used for a fresh touch-device session. The adaptive quality governor can still
+ * reduce expensive visual effects during sustained load, but it may not drop render resolution below native.
+ * This only affects rendering; vehicle physics, race validity and online simulation remain unchanged.
+ */
+export function mobilePhotorealGraphicsSettings(): GraphicsSettings {
   return {
     ...DEFAULT_GRAPHICS_SETTINGS,
-    quality: touch ? "medium" : DEFAULT_GRAPHICS_SETTINGS.quality,
-    sharpen: touch,
+    quality: "high",
+    renderScale: 1.1,
+    driverBody: true,
+    autoQuality: true,
+    autoQualityMinScale: 1,
+    sharpen: true,
+    roadDetailBlur: true,
+    maxVisibleCars: 0,
+    carMirrors: true,
   };
+}
+
+/**
+ * A fresh touch-device session starts with the demanding High-fidelity profile; desktop keeps the normal High default.
+ * Saved player choices continue to take precedence over these defaults.
+ */
+export function defaultGraphicsSettings(): GraphicsSettings {
+  return mobileClassGpu() ? mobilePhotorealGraphicsSettings() : { ...DEFAULT_GRAPHICS_SETTINGS };
 }
 
 export const DEFAULT_TOUCH_SETTINGS: TouchSettings = {
