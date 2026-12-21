@@ -494,3 +494,29 @@ Tyres, damper and kinematic calibration, aero maps and the electronics tables st
 in `AmgGt3Config.ts`, which was fitted to reference GT3 telemetry and describes the class rather than that car's shape.
 The LC-GT3's own values are its engine, gearing, weight distribution, wheelbase and tracks, CG height, inertia, roll
 stiffness split, differential and brake balance.
+
+
+## Photorealistic reference-car asset pass
+
+The procedural reference-car export now uses the detailed cabin in
+`scripts/cars/lc_gt3_v2/lc_gt3_cockpit.py`, a new original front-mid engine/cooling assembly in
+`scripts/cars/lc_gt3_v2/lc_gt3_engine_bay.py`, and the existing glTF PBR material/UV pipeline in
+`scripts/cars/lc_gt3_v2/lc_gt3_materials.py`. The engine assembly includes radiator fins, twin fans, coolant hoses,
+a V8-style block/cylinder-bank representation, intake runners/plenum, exhaust primaries/collectors, heat shields,
+fluid reservoir, filter, battery and wiring. The cast-aluminium material uses its own tileable base-colour, normal and
+ORM maps from `textures/make_lc_gt3_textures.py`.
+
+Generate the texture set and model locally with the project's Blender tooling:
+
+```bash
+python3 scripts/cars/lc_gt3_v2/textures/make_lc_gt3_textures.py
+blender --background --factory-startup --python scripts/cars/build_lc_gt3_body.py -- \
+  --out public/cars/lc-gt3/model/lc-gt3.glb \
+  --renders artifacts/lc-gt3/renders --blend artifacts/lc-gt3/lc-gt3.blend
+```
+
+The engine and cooling parts are static under the bonnet. The existing v2 panel system already splits the BONNET into
+its own hinged node and animates it up to 42 degrees on the configured extra switch, exposing the new engine bay. The
+engine internals themselves do not animate, and there is no service/repair simulation or dedicated engine inspection
+camera in this pass. Blender model generation and visual review are still required before replacing a production car
+asset. The GLB builder reports triangle counts, engine component counts and its embedded PBR texture/material audit.

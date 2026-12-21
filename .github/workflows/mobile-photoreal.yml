@@ -1,0 +1,118 @@
+name: Mobile photoreal overhaul checks
+
+on:
+  push:
+    branches: ["mobile-photoreal-overhaul"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-photoreal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install texture-generator dependencies
+        run: python -m pip install --disable-pip-version-check "numpy>=2.0,<3" "Pillow>=10,<13"
+
+      - name: Verify LC-GT3 engine integration and PBR texture generation
+        run: python scripts/verify/verify-lc-gt3-photoreal.py
+
+      - name: Compile Python asset generators
+        run: |
+          python -m py_compile \
+            scripts/cars/build_lc_gt3_body.py \
+            scripts/cars/build_lc_gt3_v2.py \
+            scripts/cars/lc_gt3_v2/lc_gt3_cockpit.py \
+            scripts/cars/lc_gt3_v2/lc_gt3_engine_bay.py \
+            scripts/cars/lc_gt3_v2/lc_gt3_materials.py \
+            scripts/cars/lc_gt3_v2/textures/make_lc_gt3_textures.py \
+            scripts/verify/verify-lc-gt3-photoreal.py
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Match the main PR checks: the active circuit and cars are hosted outside this source checkout.
+      - name: Fetch RISE Motordrome, the LC26 and the LC25
+        run: npm run fetch-dev-content
+        continue-on-error: true
+        env:
+          LIBRECORSA_CONTENT_KEY: ${{ secrets.LIBRECORSA_CONTENT_KEY }}
+
+      - name: Verify physics and simulator suites
+        run: npm run verify
+
+      - name: Build static web application
+        env:
+          NEXT_PUBLIC_BASE_PATH: ""
+        run: npm run build
+
+  build-lc-gt3:
+    name: Build and render LC-GT3 with Blender
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Blender's Python runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Blender Python module and texture dependencies
+        run: python -m pip install --disable-pip-version-check "bpy==4.5.18" "numpy>=1.26,<2" "Pillow>=10,<13"
+
+      - name: Verify Blender runtime
+        run: |
+          python - <<'PY'
+          import bpy
+          print("Blender:", bpy.app.version_string)
+          assert bpy.app.version[:2] == (4, 5), bpy.app.version_string
+          PY
+
+      - name: Generate complete LC-GT3 texture set
+        run: python scripts/cars/lc_gt3_v2/textures/make_lc_gt3_textures.py
+
+      - name: Build GLB and concept comparison render
+        run: |
+          mkdir -p "$RUNNER_TEMP/lc-gt3"
+          python scripts/cars/build_lc_gt3_v2.py \
+            --out "$RUNNER_TEMP/lc-gt3/lc-gt3.glb" \
+            --blend "$RUNNER_TEMP/lc-gt3/lc-gt3.blend" \
+            --compare "$RUNNER_TEMP/lc-gt3/v2-compare.png" \
+            --samples 8 | tee "$RUNNER_TEMP/lc-gt3/build-report.txt"
+          test -s "$RUNNER_TEMP/lc-gt3/lc-gt3.glb"
+          test -s "$RUNNER_TEMP/lc-gt3/v2-compare.png"
+          test -s "$RUNNER_TEMP/lc-gt3/lc-gt3.blend"
+
+      - name: Upload GLB, Blender scene and visual comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: lc-gt3-blender-preview
+          path: ${{ runner.temp }}/lc-gt3/
+          if-no-files-found: error
+          retention-days: 14

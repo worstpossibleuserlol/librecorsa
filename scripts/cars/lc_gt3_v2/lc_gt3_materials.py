@@ -61,6 +61,7 @@ TILE = {
     "fabric": 0.040,
     "belt": 0.030,
     "alcantara": 0.048,
+    "engine_cast": 0.080,
 }
 DISC_SPAN_M = 0.40       # the brake disc map's square
 DISC_CORNER = 0.125      # its corner holding the rims seen edge on
@@ -80,6 +81,7 @@ SETS = {
     "fabric": dict(color="fabric_weave_color.jpg", normal="fabric_weave_normal.jpg", orm="fabric_weave_orm.jpg", ref=0.77),
     "alcantara": dict(color="alcantara_color.jpg", normal="alcantara_normal.jpg", orm="alcantara_orm.jpg", ref=0.78),
     "disc": dict(color="brake_disc_color.jpg", normal="brake_disc_normal.jpg", orm="brake_disc_orm.jpg", ref=1.0),
+    "engine_cast": dict(color="engine_cast_color.jpg", normal="engine_cast_normal.jpg", orm="engine_cast_orm.jpg", ref=0.46),
 }
 
 # Per material (the v1 palette's names). Untextured entries only get values.
@@ -92,6 +94,9 @@ SPECS = {
     # paint: a solid colour under a full gloss coat (the game swaps the coat for its satin finish)
     "body_paint_primary": dict(color=(0.86, 0.87, 0.88), rough=0.40, metal=0.0, coat=1.0, coat_rough=0.03),
     "body_paint_accent": dict(color=(0.003, 0.15, 0.175), rough=0.40, metal=0.0, coat=1.0, coat_rough=0.03),
+    # Original engine-bay castings: fine grain and peen are carried by the texture maps.
+    "engine_cast_aluminium": dict(set="engine_cast", uv="auto", tile="engine_cast", color=(0.40, 0.43, 0.46),
+                                  rough=1.0, metal=1.0, normal=0.85),
     # carbon: twill under clear resin; the interior's is a matte finish of the same weave
     "carbon_fibre": dict(set="carbon", uv="auto", tile="carbon", color=(0.030, 0.030, 0.032), rough=0.62, metal=1.0,
                          normal=1.0, coat=0.7, coat_rough=0.10, aniso=0.55),

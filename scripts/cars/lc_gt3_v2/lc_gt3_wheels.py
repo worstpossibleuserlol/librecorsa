@@ -42,7 +42,7 @@ STATS: dict[str, int] = {}
 DISC_R = {"F": 0.190, "R": 0.1775}  # 380 mm front, 355 mm rear
 DISC_X = (-0.075, -0.043)  # v1's: inboard and outboard friction faces along the axle
 CALIPER_ANG = {"F": 60.0, "R": 120.0}  # v1's: the calliper's angle on the disc from +Y (towards the tail), up
-TYRE_SEGS = 96  # round the tyre: the game's tread subdivision leaves 96 or more alone (tyre-subdivide.ts)
+TYRE_SEGS = 128  # round the tyre: the game's tread subdivision leaves 96 or more alone (tyre-subdivide.ts)
 RIM_SEGS = 70  # barrel and the face's outer ring (a multiple of the five spoke pairs)
 HUB_SEGS = 40
 

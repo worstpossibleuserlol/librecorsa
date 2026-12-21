@@ -13,7 +13,7 @@ cabin's own legends (below).
 Sizes (the real-world tile each covers, as lc_gt3_materials.py maps them):
     carbon_twill_*     512 px, 64 mm: 2x2 twill, 16 tows of 4 mm a side
     grille_mesh_*      512 px, 64 mm: expanded-metal diamonds 16 x 8 mm, 1.5 mm strands
-    tyre_rubber_*      512 px, 96 mm: rubber grain and circumferential scuffing
+    tyre_rubber_*      1024 px, 96 mm: rubber grain and circumferential scuffing
     fabric_weave_*     512 px, 40 mm: seat cloth, 1 mm twill yarns
     alcantara_*        512 px, 48 mm: suede nap
     brake_disc_*       512 px, the disc's 0.4 m square: friction ring, curved slots, vent edge strip in a corner
@@ -124,6 +124,29 @@ def save_orm(path, ao, rough, metal, q=88, size=None):
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# Cast aluminium: fine peen, shallow casting grain and restrained machining marks
+# ---------------------------------------------------------------------------------------------------------------
+def engine_cast(out, size=512, tile_mm=80.0):
+    """Tileable cast-aluminium maps for engine cases and cylinder heads (linear colour, OpenGL normal, ORM)."""
+    S = size * 2
+    px = tile_mm / S
+    coarse = fft_noise(S, 2, 18, power=1.15)
+    peen = fft_noise(S, 24, 110, power=0.75)
+    grain = fft_noise(S, 95, 260, aniso=(1.0, 2.8), power=0.7)
+    pits = np.maximum(0.0, peen - 0.9) ** 2
+    height = 0.008 * coarse + 0.0028 * peen + 0.0010 * grain - 0.004 * pits
+    normal = normal_from_height(height, px, strength=0.85)
+    variation = 0.018 * coarse + 0.012 * peen + 0.004 * grain
+    base = np.array([0.43, 0.46, 0.49], dtype=float)
+    colour = np.clip(base[None, None, :] + variation[..., None], 0.0, 1.0)
+    rough = np.clip(0.62 + 0.055 * peen + 0.035 * np.abs(grain) + 0.07 * pits, 0.48, 0.88)
+    ao = np.clip(0.96 - 0.06 * pits - 0.025 * np.maximum(0.0, -coarse), 0.78, 1.0)
+    metal = np.clip(0.82 + 0.025 * grain - 0.08 * pits, 0.68, 0.90)
+    save_normal(os.path.join(out, "engine_cast_normal.jpg"), normal, size=size)
+    save_color(os.path.join(out, "engine_cast_color.jpg"), colour, size=size)
+    save_orm(os.path.join(out, "engine_cast_orm.jpg"), ao, rough, metal, size=size)
+
+
 # Carbon fibre, 2x2 twill
 # ---------------------------------------------------------------------------------------------------------------
 def carbon(out, size=512, tows=16, tile_mm=64.0):
@@ -253,7 +276,7 @@ def grille(out, size=512, tile_mm=64.0, lw=16.0, sw=8.0, strand=1.5):
 # ---------------------------------------------------------------------------------------------------------------
 # Tyre rubber: compound grain, circumferential scuffs (u runs round the tyre)
 # ---------------------------------------------------------------------------------------------------------------
-def tyre(out, size=512, tile_mm=96.0):
+def tyre(out, size=1024, tile_mm=96.0):
     S = size * 2
     px = tile_mm / S
     grain = fft_noise(S, 50, 240)
@@ -265,8 +288,8 @@ def tyre(out, size=512, tile_mm=96.0):
     rough = np.clip(0.80 + 0.03 * grain - 0.05 * np.clip(scuff, 0, None) + 0.03 * blotch + 0.05 * pores, 0.6, 0.92)
     c = np.clip(0.80 + 0.04 * grain + 0.05 * blotch - 0.04 * np.clip(scuff, 0, None), 0, 1)
     save_normal(os.path.join(out, "tyre_rubber_normal.jpg"), renorm(down2(n)))
-    save_orm(os.path.join(out, "tyre_rubber_orm.jpg"), np.ones((size, size)), down2(rough), np.zeros((size, size)), size=256)
-    save_color(os.path.join(out, "tyre_rubber_color.jpg"), np.repeat(down2(c)[..., None], 3, -1), size=256)
+    save_orm(os.path.join(out, "tyre_rubber_orm.jpg"), np.ones((size, size)), down2(rough), np.zeros((size, size)), size=size)
+    save_color(os.path.join(out, "tyre_rubber_color.jpg"), np.repeat(down2(c)[..., None], 3, -1), size=size)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -600,8 +623,8 @@ def main():
                     help="paint this many curved slots (and edge vanes) on the brake disc, for an unslotted disc mesh")
     o = ap.parse_args()
     os.makedirs(o.out, exist_ok=True)
-    makers = dict(carbon=carbon, grille=grille, tyre=tyre, fabric=fabric, alcantara=alcantara, brake_disc=brake_disc, legends=legends,
-                  displays=displays, emblem=emblem)
+    makers = dict(carbon=carbon, grille=grille, tyre=tyre, fabric=fabric, alcantara=alcantara, brake_disc=brake_disc,
+                  engine_cast=engine_cast, legends=legends, displays=displays, emblem=emblem)
     for k, f in makers.items():
         if o.only and k not in o.only.split(","):
             continue

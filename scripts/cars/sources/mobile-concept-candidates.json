@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "title": "LibreCorsa Mobile fictional concept-car candidates",
+  "status": "research-only",
+  "note": "These are five openly licensed source models shortlisted for a future import. None is registered as a selectable car until its GLB is converted to LibreCorsa's ported-car rig and a matching physics profile, camera set, tyres, preview image and attribution are verified.",
+  "sourceRepository": "https://github.com/drcollect/collect-cars",
+  "sourceAuthor": "drcollect",
+  "modelAndImageLicense": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Concept models and preview images by drcollect, CC BY 4.0. Source model geometry and images must remain attributed; describe any modifications in the eventual distribution.",
+  "candidates": [
+    {
+      "id": "veyrion-vx01",
+      "fictionalBrand": "Veyrion",
+      "name": "VX-01",
+      "displayName": "Veyrion VX-01",
+      "sourceModel": "hypercar",
+      "sourceModelPath": "models/hypercar.glb",
+      "sourceModelSha": "bfff28d38e94f9807b5d884eeb42538d3a923f98",
+      "previewPath": "images/hypercar-thumb.jpg",
+      "previewSha": "604b78bb0788ac929d302dd8f7f9ac6f32213a90",
+      "dimensionsMeters": {
+        "length": 4.7,
+        "width": 2.05,
+        "height": 1.26
+      },
+      "triangles": 196500,
+      "fullModelPath": "models/full/hypercar.glb",
+      "compressedBytes": 332488,
+      "fullBytes": 3759144,
+      "category": "hypercar",
+      "physicsProfile": null,
+      "playable": false
+    },
+    {
+      "id": "ardane-w88",
+      "fictionalBrand": "Ardane",
+      "name": "W-88",
+      "displayName": "Ardane W-88",
+      "sourceModel": "wedge",
+      "sourceModelPath": "models/wedge.glb",
+      "sourceModelSha": "345f673154f9a9cc6a7223b483cbe4b1a595c83d",
+      "previewPath": "images/wedge-thumb.jpg",
+      "previewSha": "81e146ca3ac2d7fce3af98779fb5b08e388372b5",
+      "dimensionsMeters": {
+        "length": 4.4,
+        "width": 1.93,
+        "height": 1.21
+      },
+      "triangles": 71240,
+      "fullModelPath": "models/full/wedge.glb",
+      "compressedBytes": 195264,
+      "fullBytes": 1819188,
+      "category": "classic-road",
+      "physicsProfile": null,
+      "playable": false
+    },
+    {
+      "id": "thalrix-rrx",
+      "fictionalBrand": "Thalrix",
+      "name": "RR-X",
+      "displayName": "Thalrix RR-X",
+      "sourceModel": "rally",
+      "sourceModelPath": "models/rally.glb",
+      "sourceModelSha": "8a83fc2eb4c386a6579a0ba815d7e03603402573",
+      "previewPath": "images/rally-thumb.jpg",
+      "previewSha": "fbbfcbfb4528370c5fdf29fa47b01dd690ae7263",
+      "dimensionsMeters": {
+        "length": 4.6,
+        "width": 2.1,
+        "height": 1.79
+      },
+      "triangles": 127812,
+      "fullModelPath": "models/full/rally.glb",
+      "compressedBytes": 760220,
+      "fullBytes": 4450160,
+      "category": "rally-raid",
+      "physicsProfile": null,
+      "playable": false
+    },
+    {
+      "id": "orivane-eproto",
+      "fictionalBrand": "Orivane",
+      "name": "E-Proto",
+      "displayName": "Orivane E-Proto",
+      "sourceModel": "endurance",
+      "sourceModelPath": "models/endurance.glb",
+      "sourceModelSha": "cf6e2cd2081f6a7b2fd86fbac856e96dc26f0808",
+      "previewPath": "images/endurance-thumb.jpg",
+      "previewSha": "ed852d2a429db8b7869185476eca5fbc6a09945e",
+      "dimensionsMeters": {
+        "length": 4.9,
+        "width": 1.97,
+        "height": 1.32
+      },
+      "triangles": 247752,
+      "fullModelPath": "models/full/endurance.glb",
+      "compressedBytes": 411168,
+      "fullBytes": 5032148,
+      "category": "endurance-prototype",
+      "physicsProfile": null,
+      "playable": false
+    },
+    {
+      "id": "kelvex-sl1",
+      "fictionalBrand": "Kelvex",
+      "name": "SL-1",
+      "displayName": "Kelvex SL-1",
+      "sourceModel": "streamliner",
+      "sourceModelPath": "models/streamliner.glb",
+      "sourceModelSha": "f6beb3bd9ea20043753924fa76ea962d0d8d5d4e",
+      "previewPath": "images/streamliner-thumb.jpg",
+      "previewSha": "38843bb62dec7b15e4aadeacd653fbace97d4463",
+      "dimensionsMeters": {
+        "length": 5.2,
+        "width": 1.63,
+        "height": 1.29
+      },
+      "triangles": 389520,
+      "fullModelPath": "models/full/streamliner.glb",
+      "compressedBytes": 352744,
+      "fullBytes": 8997324,
+      "category": "streamliner",
+      "physicsProfile": null,
+      "playable": false
+    }
+  ],
+  "selectableCarAcceptance": [
+    "Source licence and attribution reviewed and included.",
+    "GLB imported and converted to the expected CAR/BODY/STEER/WHEEL_xx_RIM/WHEEL_xx_TYRE/HUB_xx node structure with wheel-centre and camera extras.",
+    "Scale, floor, axle positions, wheelbase, tyre radius and track width measured from the model.",
+    "Unique, documented physics profile fitted and driven; no placeholder reuse without an explicitly disclosed shared model.",
+    "Cockpit camera, steering wheel, mirrors and driver visibility checked.",
+    "Tyre/rim fitment and high-resolution PBR maps checked in close-up renders.",
+    "Thumbnail generated from the final in-game body and model appears in the picker with its correct name.",
+    "Automated registry, import, visual and physics regression checks pass."
+  ],
+  "targetRosterSize": 232,
+  "targetRosterStatus": "not-met"
+}

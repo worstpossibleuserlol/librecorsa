@@ -45,6 +45,14 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+LC_GT3_V2_DIR = os.path.join(os.path.dirname(__file__), "lc_gt3_v2")
+if LC_GT3_V2_DIR not in sys.path:
+    sys.path.insert(0, LC_GT3_V2_DIR)
+
+# Detailed cabin and original engine-bay assets are part of the actual reference-car export.
+import lc_gt3_cockpit as LC_GT3_COCKPIT
+import lc_gt3_engine_bay as LC_GT3_ENGINE_BAY
+import lc_gt3_materials as LC_GT3_MATERIALS
 
 # ---------------------------------------------------------------------------------------------------------------
 # Hard points (LcGt3Config.ts): Blender frame, y positive towards the tail
@@ -1470,24 +1478,38 @@ def mirror_extras(car):
     return {n: {"mirror": {"node": n, "kn5": []}} for n in names}
 
 
+ENGINE_BAY_REPORT: dict[str, object] = {}
+
+
 def build_car(pal):
-    """The whole car under a CAR empty; returns (car, rig objects by name, steer info)"""
+    """The whole car under a CAR empty; returns (car, rig objects by name, steer info)."""
     car = bpy.data.objects.new("CAR", None)
     bpy.context.scene.collection.objects.link(car)
+    v1 = sys.modules[__name__]
     shell, parts = build_exterior(pal)
     shade_smooth(shell, 50)
+
+    # Respect the v2 builder's installed cockpit hook (panel animation, trim budget and fitted shell details).
+    # In standalone v1 builds this still resolves to the original cockpit() implementation.
     cabin = cockpit(shell, pal)
-    for p in parts + cabin:
+    engine_bay = LC_GT3_ENGINE_BAY.build(v1, pal)
+    ENGINE_BAY_REPORT.clear()
+    ENGINE_BAY_REPORT.update(LC_GT3_ENGINE_BAY.REPORT)
+
+    all_body_parts = parts + cabin + engine_bay
+    for p in all_body_parts:
         if p.type == "MESH" and not any(pp.use_smooth for pp in p.data.polygons):
             shade_smooth(p, 35)
-    # the dash's rev lights and the mirrors' glass stay nodes of their own, for the game to light and to show the
-    # live rear view on
-    loose = [p for p in parts + cabin if p.name.startswith(LOOSE_NODES)]
-    body = join([shell] + [p for p in parts + cabin if p not in loose], "BODY")
+
+    # The detailed cockpit keeps rev LEDs and mirror glass as separate child nodes for the runtime.
+    loose = [p for p in all_body_parts if p.name.startswith(LOOSE_NODES)]
+    body = join([shell] + [p for p in all_body_parts if p not in loose], "BODY")
     body.parent = car
     for p in loose:
         p.parent = body
         p.matrix_parent_inverse = body.matrix_world.inverted()
+
+    # Respect the active steering-wheel hook too; v2 applies its triangle budget and live display setup here.
     steer, col = steering_wheel(pal)
     steer.parent = car
     wheels = place_wheels(pal, car)
@@ -1499,7 +1521,6 @@ def build_car(pal):
     purge_unused_materials(rig.values())
     steer_info = {"pivot": to_gltf(STEER_PIVOT), "columnAxis": to_gltf(col)}
     return car, rig, steer_info
-
 
 def tri_count(objs):
     n = 0
@@ -1623,13 +1644,28 @@ def main():
     reset()
     pal = palette()
     car, rig, steer_info = build_car(pal)
+
+    # Build real PBR node trees and UVs for all authored cabin and engine-bay materials before export.
+    LC_GT3_MATERIALS.upgrade_materials(sys.modules[__name__], pal)
+    LC_GT3_MATERIALS.add_uvs([car] + list(car.children_recursive))
+
     extras, dims = car_extras(rig, steer_info)
     export_glb(opts.out, car)
     written = patch_extras(opts.out, extras)
+    pbr = LC_GT3_MATERIALS.check_glb(opts.out)
     missing = [n for n in ["CAR", "BODY", "STEER"] + [f"WHEEL_{c}{s}" for c in ("LF", "RF", "LR", "RR") for s in ("", "_RIM", "_TYRE")] if n not in written["nodes"]]
     per = {n: tri_count([o]) for n, o in rig.items()}
-    print(json.dumps({"out": opts.out, "dims": dims, "perObject": per, "triangles": written["triangles"], "bytes": written["bytes"],
-                      "materials": written["materials"], "missing": missing}, indent=1))
+    print(json.dumps({
+        "out": opts.out,
+        "dims": dims,
+        "perObject": per,
+        "triangles": written["triangles"],
+        "bytes": written["bytes"],
+        "materials": written["materials"],
+        "engineBay": ENGINE_BAY_REPORT,
+        "pbr": pbr,
+        "missing": missing,
+    }, indent=1))
     if missing:
         raise SystemExit(f"[lc-gt3] missing nodes: {missing}")
     if opts.blend:

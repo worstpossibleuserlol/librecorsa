@@ -133,6 +133,9 @@ const SHEET_WIDTHS: Partial<Record<TitlePanel, string>> = {
  */
 const MULTIPLAYER_ALONE = "lg:max-w-[640px]";
 
+/** Shared with the Android driver hub so its UI choice follows the player into the simulator. */
+const FESTIVAL_UI_STORAGE_KEY = "bugesera.mobile.ui.theme";
+
 /**
  * Where the title menu picks up when it comes back: Controls is a screen of its own, and loading a circuit reloads the
  * whole scene, so both unmount the menu. Kept outside React for that reason; only honoured for the circuit it was meant
@@ -925,6 +928,7 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
   // The panel asked for; `panel` below is the one shown, which must still be on offer
   const [chosenPanel, setPanel] = useState<TitlePanel | null>(props.initialPanel ?? resume?.panel ?? null);
   const [leaderboardJump, setLeaderboardJump] = useState<{ trackId: string; vehicle: VehicleModelId; seq: number } | null>(null);
+  const [festivalUi, setFestivalUi] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
   const { mode } = useInputMode();
@@ -964,7 +968,14 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
   useEffect(() => {
     resumeAt = null;
     if (resume) focusRail(resume.focus);
-    // Mount only: where the menu came back to
+    try {
+      const enabled = window.localStorage.getItem(FESTIVAL_UI_STORAGE_KEY) === "festival";
+      setFestivalUi(enabled);
+      document.documentElement.toggleAttribute("data-festival-ui", enabled);
+    } catch {
+      // Storage can be unavailable in a private or restricted browser; the in-menu toggle still works.
+    }
+    // Mount only: where the menu came back to, and its saved interface theme
   }, []);
 
   // The career's keep racing links. Each request opens its panel once: a request made before this mount (the menu
@@ -1434,6 +1445,16 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
     />
   );
   const drive = items.find((i) => i.id === "drive")!;
+  const toggleFestivalUi = () => {
+    const next = !festivalUi;
+    setFestivalUi(next);
+    document.documentElement.toggleAttribute("data-festival-ui", next);
+    try {
+      window.localStorage.setItem(FESTIVAL_UI_STORAGE_KEY, next ? "festival" : "classic");
+    } catch {
+      // The current page still changes theme even when persistence is blocked.
+    }
+  };
 
   const prompts: Prompt[] = [
     { action: "move", label: tp("move") },
@@ -1550,7 +1571,17 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
             {/* The desktop app's own update (the offline launcher): installed with a restart that keeps this window */}
             <LauncherUpdate endsSession={updateEnds} />
           </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+            <button
+              type="button"
+              data-festival-ui-toggle=""
+              aria-pressed={festivalUi}
+              aria-label={festivalUi ? "Switch to classic interface" : "Switch to festival interface"}
+              onClick={toggleFestivalUi}
+              className="min-h-10 rounded-lc-nub border border-lc-keyline bg-lc-carbon/80 px-3 text-[10px] font-extrabold tracking-[0.14em] text-lc-chalk transition-colors hover:border-lc-volt hover:text-lc-volt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lc-volt pointer-coarse:min-h-11"
+            >
+              {festivalUi ? "FESTIVAL UI · ON" : "FESTIVAL UI"}
+            </button>
             <InputHint pad={pad} />
             {panel || !props.profile ? null : props.displayPanel ? (
               // A raised button, chalk on titanium: a ghost's slate label read as greyed out beside the input hint

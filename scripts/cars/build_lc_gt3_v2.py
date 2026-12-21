@@ -20,6 +20,7 @@ Also runs inside a Blender session (exec the file with `__name__ = "__main__"` a
 """
 import argparse
 import importlib
+import importlib.util
 import json
 import math
 import os
@@ -41,8 +42,18 @@ for p in (HERE, DATA):
 
 def load_v1():
     spec = importlib.util.spec_from_file_location("lc_gt3_v1", os.path.join(HERE, "build_lc_gt3_body.py"))
+    if spec is None or spec.loader is None:
+        raise ImportError("Could not load the LC-GT3 base builder")
     v1 = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(v1)
+    # build_lc_gt3_body.build_car() resolves its active module through sys.modules so v2's
+    # cockpit, steering-wheel and material hooks are respected. Register before exec_module
+    # (the normal importlib pattern) rather than returning an unregistered module object.
+    sys.modules[spec.name] = v1
+    try:
+        spec.loader.exec_module(v1)
+    except BaseException:
+        sys.modules.pop(spec.name, None)
+        raise
     return v1
 
 
@@ -272,16 +283,39 @@ def main():
     extras["mirrors"] = [m["mirror"] for m in mirrors.values()]
     v1.export_glb(opts.out, car)
     written = v1.patch_extras(opts.out, extras, mirrors)
+    engine_bay = dict(getattr(v1, "ENGINE_BAY_REPORT", {}))
+    pbr_report = MAT.check_glb(opts.out)
+    engine_pbr = pbr_report.get("materials", {}).get("engine_cast_aluminium", {})
+    required_engine_maps = ("baseColor", "metalRough", "normal")
+    missing_engine_maps = [name for name in required_engine_maps if not engine_pbr.get(name)]
     missing = [n for n in ["CAR", "BODY", "STEER"] + [f"WHEEL_{c}{s}" for c in ("LF", "RF", "LR", "RR") for s in ("", "_RIM", "_TYRE")] if n not in written["nodes"]]
+    if not engine_bay.get("components", 0):
+        missing.append("ENGINE_BAY")
+    if missing_engine_maps:
+        missing.extend(f"ENGINE_PBR_{name.upper()}" for name in missing_engine_maps)
     missing += [n for n in panels if n not in written["nodes"]]
     missing += [led["node"] for led in extras["revLeds"]["leds"] if led["node"] not in written["nodes"]]
     missing += [n for n in ("MIRROR_0", "MIRROR_1", "MIRROR_2") if n not in mirrors]
     per = {n: v1.tri_count([o]) for n, o in dict(rig, **panels).items()}
-    print(json.dumps({"out": opts.out, "dims": dims, "perObject": per, "triangles": written["triangles"], "bytes": written["bytes"],
-                      "materials": written["materials"], "missing": missing, "extFx": extras["extFx"]}, indent=1))
+    print(json.dumps({
+        "out": opts.out,
+        "dims": dims,
+        "perObject": per,
+        "triangles": written["triangles"],
+        "bytes": written["bytes"],
+        "materials": written["materials"],
+        "engineBay": engine_bay,
+        "enginePbr": {name: engine_pbr.get(name) for name in required_engine_maps},
+        "missing": missing,
+        "extFx": extras["extFx"],
+    }, indent=1))
     if missing:
         raise SystemExit(f"[lc-gt3] missing nodes: {missing}")
-    print("[lc-gt3] glb check", json.dumps(MAT.check_glb(opts.out), default=str)[:4000])
+    print("[lc-gt3] glb PBR check", json.dumps({
+        "engine": engine_pbr,
+        "embeddedImages": pbr_report.get("image_bytes", 0),
+        "reencodedImages": pbr_report.get("reencoded", []),
+    }, default=str)[:4000])
     if opts.blend:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(opts.blend))
     if opts.compare or opts.renders:
