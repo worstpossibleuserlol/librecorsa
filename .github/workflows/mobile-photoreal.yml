@@ -55,6 +55,13 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # Match the main PR checks: the active circuit and cars are hosted outside this source checkout.
+      - name: Fetch RISE Motordrome, the LC26 and the LC25
+        run: npm run fetch-dev-content
+        continue-on-error: true
+        env:
+          LIBRECORSA_CONTENT_KEY: ${{ secrets.LIBRECORSA_CONTENT_KEY }}
+
       - name: Verify physics and simulator suites
         run: npm run verify
 
