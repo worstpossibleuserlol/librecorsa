@@ -79,7 +79,7 @@ import {
 } from "@/lib/input/mouse-pedals";
 import { isMousePedalMode, type MousePedalMode } from "@/lib/input/mouse-buttons";
 import { MOUSE_STEER_TRAVEL_DEFAULT, MOUSE_STEER_TRAVEL_MAX, MOUSE_STEER_TRAVEL_MIN } from "@/lib/input/mouse-steer";
-import { mobileClassGpu } from "@/lib/vr/headset";
+import { isStandaloneHeadset, mobileClassGpu } from "@/lib/vr/headset";
 import { isDrivingCameraMode } from "@/lib/render/camera-modes";
 import { parseCameraNudges, type CameraNudges } from "@/lib/settings/camera-nudges";
 import { AI_SKILL_DEFAULT } from "@/lib/sim/ai-tuning";
@@ -818,25 +818,25 @@ export const DEFAULT_GRAPHICS_SETTINGS: GraphicsSettings = {
 };
 
 /**
- * The graphics a player starts on until they pick their own: on a touch screen (phones and tablets) Medium (no bloom,
- * no MSAA, fewer trees, sharpening on), elsewhere High; automatic quality on for both. It asks the device, so call it in
- * the browser (on the server it is DEFAULT_GRAPHICS_SETTINGS); a saved choice always wins over it.
- *
- * Automatic quality is on on desktops too (the owner's call, 30 Nov 2026): a player who never opens the settings, on a
- * laptop or a 4K or ultrawide screen, still gets a playable frame rate. It only lowers things from the preset chosen and
- * brings them back when the frames are fine again; it never takes a resolution step on frames the CPU holds (a lower
- * resolution doesn't cure those) nor in the first seconds of a drive (shader compiles, uploads).
- *
- * The frame rate is the screen's everywhere: 60 fps feels better while a phone is cool, and the step-down handles the
- * heat; 30 fps is the player's choice for long sessions.
+ * Per-device graphics defaults. Phones and tablets start on High, with Automatic quality still enabled and a 90%
+ * resolution floor: the renderer keeps the full High look initially and can make modest effect/scale reductions only
+ * after sustained slow frames. Standalone VR keeps Medium because it renders two eye views and has a much tighter GPU
+ * budget. Desktop keeps High and the existing 60% automatic-resolution floor.
  */
-export function defaultGraphicsSettings(): GraphicsSettings {
-  const touch = mobileClassGpu();
+export function graphicsDefaultsForDevice(mobileClass: boolean, standaloneHeadset = false): GraphicsSettings {
+  const phoneOrTablet = mobileClass && !standaloneHeadset;
   return {
     ...DEFAULT_GRAPHICS_SETTINGS,
-    quality: touch ? "medium" : DEFAULT_GRAPHICS_SETTINGS.quality,
-    sharpen: touch,
+    quality: standaloneHeadset ? "medium" : "high",
+    autoQuality: true,
+    autoQualityMinScale: phoneOrTablet ? 0.9 : RENDER_SCALE_FLOOR,
+    sharpen: mobileClass,
   };
+}
+
+/** The browser-only device probe. A saved player's own graphics choice always wins over these first-run defaults. */
+export function defaultGraphicsSettings(): GraphicsSettings {
+  return graphicsDefaultsForDevice(mobileClassGpu(), isStandaloneHeadset());
 }
 
 export const DEFAULT_TOUCH_SETTINGS: TouchSettings = {
