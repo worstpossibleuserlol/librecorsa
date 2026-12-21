@@ -13,7 +13,7 @@ cabin's own legends (below).
 Sizes (the real-world tile each covers, as lc_gt3_materials.py maps them):
     carbon_twill_*     512 px, 64 mm: 2x2 twill, 16 tows of 4 mm a side
     grille_mesh_*      512 px, 64 mm: expanded-metal diamonds 16 x 8 mm, 1.5 mm strands
-    tyre_rubber_*      512 px, 96 mm: rubber grain and circumferential scuffing
+    tyre_rubber_*      1024 px, 96 mm: rubber grain and circumferential scuffing
     fabric_weave_*     512 px, 40 mm: seat cloth, 1 mm twill yarns
     alcantara_*        512 px, 48 mm: suede nap
     brake_disc_*       512 px, the disc's 0.4 m square: friction ring, curved slots, vent edge strip in a corner
@@ -276,7 +276,7 @@ def grille(out, size=512, tile_mm=64.0, lw=16.0, sw=8.0, strand=1.5):
 # ---------------------------------------------------------------------------------------------------------------
 # Tyre rubber: compound grain, circumferential scuffs (u runs round the tyre)
 # ---------------------------------------------------------------------------------------------------------------
-def tyre(out, size=512, tile_mm=96.0):
+def tyre(out, size=1024, tile_mm=96.0):
     S = size * 2
     px = tile_mm / S
     grain = fft_noise(S, 50, 240)
@@ -288,8 +288,8 @@ def tyre(out, size=512, tile_mm=96.0):
     rough = np.clip(0.80 + 0.03 * grain - 0.05 * np.clip(scuff, 0, None) + 0.03 * blotch + 0.05 * pores, 0.6, 0.92)
     c = np.clip(0.80 + 0.04 * grain + 0.05 * blotch - 0.04 * np.clip(scuff, 0, None), 0, 1)
     save_normal(os.path.join(out, "tyre_rubber_normal.jpg"), renorm(down2(n)))
-    save_orm(os.path.join(out, "tyre_rubber_orm.jpg"), np.ones((size, size)), down2(rough), np.zeros((size, size)), size=256)
-    save_color(os.path.join(out, "tyre_rubber_color.jpg"), np.repeat(down2(c)[..., None], 3, -1), size=256)
+    save_orm(os.path.join(out, "tyre_rubber_orm.jpg"), np.ones((size, size)), down2(rough), np.zeros((size, size)), size=size)
+    save_color(os.path.join(out, "tyre_rubber_color.jpg"), np.repeat(down2(c)[..., None], 3, -1), size=size)
 
 
 # ---------------------------------------------------------------------------------------------------------------
