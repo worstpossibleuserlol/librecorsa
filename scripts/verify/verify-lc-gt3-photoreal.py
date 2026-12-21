@@ -36,6 +36,7 @@ materials = MATERIALS.read_text(encoding="utf-8")
 
 # The v2 builder relies on dynamic hooks installed on the imported base module. Registering the
 # module before exec_module is essential because build_car resolves its module through sys.modules.
+require("import importlib.util" in v2, "v2 builder imports the importlib.util loader API")
 register = v2.find("sys.modules[spec.name] = v1")
 execute = v2.find("spec.loader.exec_module(v1)")
 require(register >= 0 and execute > register, "v2 base builder is registered before module execution")
