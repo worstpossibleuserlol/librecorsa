@@ -515,7 +515,8 @@ blender --background --factory-startup --python scripts/cars/build_lc_gt3_body.p
   --renders artifacts/lc-gt3/renders --blend artifacts/lc-gt3/lc-gt3.blend
 ```
 
-The engine geometry is static under the bonnet; this pass does not add an openable bonnet, animated moving internals,
-service/repair simulation or an engine inspection camera. Blender model generation and visual review are still required
-before replacing a production car asset. The GLB builder reports triangle counts and its embedded PBR texture/material
-audit; those reports must be inspected after a local Blender build.
+The engine and cooling parts are static under the bonnet. The existing v2 panel system already splits the BONNET into
+its own hinged node and animates it up to 42 degrees on the configured extra switch, exposing the new engine bay. The
+engine internals themselves do not animate, and there is no service/repair simulation or dedicated engine inspection
+camera in this pass. Blender model generation and visual review are still required before replacing a production car
+asset. The GLB builder reports triangle counts, engine component counts and its embedded PBR texture/material audit.

@@ -2,7 +2,8 @@
 
 Coordinates are Blender metres: +X car-left, +Z up, nose toward -Y. The car is front-mid engine: the front axle is
 at Y=-1.35 m and the engine block sits just behind it, forward of the cabin firewall. All parts are static BODY
-geometry. This does not add a moving/openable bonnet or serviceable engine simulation.
+geometry. The v2 car already has an animated BONNET node (42-degree opening on extra switch B); this module adds the static
+engine components visible beneath it, not moving internals or a service/repair simulation.
 """
 from __future__ import annotations
 
