@@ -1489,8 +1489,9 @@ def build_car(pal):
     shell, parts = build_exterior(pal)
     shade_smooth(shell, 50)
 
-    # Use the authored detailed cabin instead of the older blockout cockpit.
-    cabin = LC_GT3_COCKPIT.cockpit(v1, shell, pal)
+    # Respect the v2 builder's installed cockpit hook (panel animation, trim budget and fitted shell details).
+    # In standalone v1 builds this still resolves to the original cockpit() implementation.
+    cabin = cockpit(shell, pal)
     engine_bay = LC_GT3_ENGINE_BAY.build(v1, pal)
     ENGINE_BAY_REPORT.clear()
     ENGINE_BAY_REPORT.update(LC_GT3_ENGINE_BAY.REPORT)
@@ -1508,7 +1509,8 @@ def build_car(pal):
         p.parent = body
         p.matrix_parent_inverse = body.matrix_world.inverted()
 
-    steer, col = LC_GT3_COCKPIT.steering_wheel(v1, pal)
+    # Respect the active steering-wheel hook too; v2 applies its triangle budget and live display setup here.
+    steer, col = steering_wheel(pal)
     steer.parent = car
     wheels = place_wheels(pal, car)
     rig = {"BODY": body, "STEER": steer}
