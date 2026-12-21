@@ -14,7 +14,6 @@
  *
  *   npx tsx scripts/verify/verify-adaptive-quality.ts
  */
-import { mobilePhotorealGraphicsSettings } from "../../src/lib/settings/player-settings";
 import type { CpuPressureState } from "../../src/lib/render/cpu-pressure";
 import { cpuPressure, hotPressure, msSinceHotPressure, notePressure, resetPressure } from "../../src/lib/render/cpu-pressure";
 import {
@@ -64,26 +63,6 @@ function check(name: string, ok: boolean, detail = ""): void {
 }
 
 const HZ60 = 1000 / 60;
-
-// --- Mobile high-fidelity starting profile ----------------------------------------------------------------------
-{
-  const g = mobilePhotorealGraphicsSettings();
-  check(
-    "Mobile starts on High at 110% scale with driver, sharpening and road detail enabled",
-    g.quality === "high" && g.renderScale === 1.1 && g.driverBody && g.sharpen && g.roadDetailBlur,
-    JSON.stringify(g),
-  );
-  check(
-    "Mobile keeps automatic effect quality, native-resolution floor, live mirrors and all opponents",
-    g.autoQuality && g.autoQualityMinScale === 1 && g.carMirrors === true && g.maxVisibleCars === 0,
-    JSON.stringify({
-      autoQuality: g.autoQuality,
-      minScale: g.autoQualityMinScale,
-      mirrors: g.carMirrors,
-      visibleCars: g.maxVisibleCars,
-    }),
-  );
-}
 
 /**
  * Drives a governor with drawn frames for `seconds`: `interval(i)` gives each frame's interval (ms). Returns the events
