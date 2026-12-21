@@ -282,16 +282,39 @@ def main():
     extras["mirrors"] = [m["mirror"] for m in mirrors.values()]
     v1.export_glb(opts.out, car)
     written = v1.patch_extras(opts.out, extras, mirrors)
+    engine_bay = dict(getattr(v1, "ENGINE_BAY_REPORT", {}))
+    pbr_report = MAT.check_glb(opts.out)
+    engine_pbr = pbr_report.get("materials", {}).get("engine_cast_aluminium", {})
+    required_engine_maps = ("baseColor", "metalRough", "normal")
+    missing_engine_maps = [name for name in required_engine_maps if not engine_pbr.get(name)]
     missing = [n for n in ["CAR", "BODY", "STEER"] + [f"WHEEL_{c}{s}" for c in ("LF", "RF", "LR", "RR") for s in ("", "_RIM", "_TYRE")] if n not in written["nodes"]]
+    if not engine_bay.get("components", 0):
+        missing.append("ENGINE_BAY")
+    if missing_engine_maps:
+        missing.extend(f"ENGINE_PBR_{name.upper()}" for name in missing_engine_maps)
     missing += [n for n in panels if n not in written["nodes"]]
     missing += [led["node"] for led in extras["revLeds"]["leds"] if led["node"] not in written["nodes"]]
     missing += [n for n in ("MIRROR_0", "MIRROR_1", "MIRROR_2") if n not in mirrors]
     per = {n: v1.tri_count([o]) for n, o in dict(rig, **panels).items()}
-    print(json.dumps({"out": opts.out, "dims": dims, "perObject": per, "triangles": written["triangles"], "bytes": written["bytes"],
-                      "materials": written["materials"], "missing": missing, "extFx": extras["extFx"]}, indent=1))
+    print(json.dumps({
+        "out": opts.out,
+        "dims": dims,
+        "perObject": per,
+        "triangles": written["triangles"],
+        "bytes": written["bytes"],
+        "materials": written["materials"],
+        "engineBay": engine_bay,
+        "enginePbr": {name: engine_pbr.get(name) for name in required_engine_maps},
+        "missing": missing,
+        "extFx": extras["extFx"],
+    }, indent=1))
     if missing:
         raise SystemExit(f"[lc-gt3] missing nodes: {missing}")
-    print("[lc-gt3] glb check", json.dumps(MAT.check_glb(opts.out), default=str)[:4000])
+    print("[lc-gt3] glb PBR check", json.dumps({
+        "engine": engine_pbr,
+        "embeddedImages": pbr_report.get("image_bytes", 0),
+        "reencodedImages": pbr_report.get("reencoded", []),
+    }, default=str)[:4000])
     if opts.blend:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(opts.blend))
     if opts.compare or opts.renders:

@@ -32,14 +32,22 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install texture-generator dependencies
+        run: python -m pip install --disable-pip-version-check "numpy>=2.0,<3" "Pillow>=10,<13"
+
+      - name: Verify LC-GT3 engine integration and PBR texture generation
+        run: python scripts/verify/verify-lc-gt3-photoreal.py
+
       - name: Compile Python asset generators
         run: |
           python -m py_compile \
             scripts/cars/build_lc_gt3_body.py \
+            scripts/cars/build_lc_gt3_v2.py \
             scripts/cars/lc_gt3_v2/lc_gt3_cockpit.py \
             scripts/cars/lc_gt3_v2/lc_gt3_engine_bay.py \
             scripts/cars/lc_gt3_v2/lc_gt3_materials.py \
-            scripts/cars/lc_gt3_v2/textures/make_lc_gt3_textures.py
+            scripts/cars/lc_gt3_v2/textures/make_lc_gt3_textures.py \
+            scripts/verify/verify-lc-gt3-photoreal.py
 
       - name: Install JavaScript dependencies
         run: npm ci
