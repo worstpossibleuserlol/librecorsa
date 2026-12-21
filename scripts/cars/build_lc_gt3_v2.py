@@ -20,6 +20,7 @@ Also runs inside a Blender session (exec the file with `__name__ = "__main__"` a
 """
 import argparse
 import importlib
+import importlib.util
 import json
 import math
 import os
