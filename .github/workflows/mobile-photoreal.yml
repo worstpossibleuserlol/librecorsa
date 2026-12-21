@@ -1,0 +1,56 @@
+name: Mobile photoreal overhaul checks
+
+on:
+  push:
+    branches: ["mobile-photoreal-overhaul"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-photoreal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile Python asset generators
+        run: |
+          python -m py_compile \
+            scripts/cars/build_lc_gt3_body.py \
+            scripts/cars/lc_gt3_v2/lc_gt3_cockpit.py \
+            scripts/cars/lc_gt3_v2/lc_gt3_engine_bay.py \
+            scripts/cars/lc_gt3_v2/lc_gt3_materials.py \
+            scripts/cars/lc_gt3_v2/textures/make_lc_gt3_textures.py
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Verify physics and simulator suites
+        run: npm run verify
+
+      - name: Build static web application
+        env:
+          NEXT_PUBLIC_BASE_PATH: ""
+        run: npm run build
