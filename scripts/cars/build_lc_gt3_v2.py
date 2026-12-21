@@ -41,8 +41,18 @@ for p in (HERE, DATA):
 
 def load_v1():
     spec = importlib.util.spec_from_file_location("lc_gt3_v1", os.path.join(HERE, "build_lc_gt3_body.py"))
+    if spec is None or spec.loader is None:
+        raise ImportError("Could not load the LC-GT3 base builder")
     v1 = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(v1)
+    # build_lc_gt3_body.build_car() resolves its active module through sys.modules so v2's
+    # cockpit, steering-wheel and material hooks are respected. Register before exec_module
+    # (the normal importlib pattern) rather than returning an unregistered module object.
+    sys.modules[spec.name] = v1
+    try:
+        spec.loader.exec_module(v1)
+    except BaseException:
+        sys.modules.pop(spec.name, None)
+        raise
     return v1
 
 
